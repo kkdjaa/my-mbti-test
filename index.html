@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>투자 MBTI 테스트</title>
+    <style>
+        /* 기본 스타일 설정 */
+        :root {
+            --primary-color: #3B82F6;
+            --bg-color: #f3f4f6;
+            --text-color: #1f2937;
+            --white: #ffffff;
+            /* 결과별 테마 컬러 */
+            --type-a: #10B981; /* 안정형: 초록 */
+            --type-b: #3B82F6; /* 중립형: 파랑 */
+            --type-c: #EF4444; /* 공격형: 빨강 */
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            background-color: var(--white);
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 500px;
+            overflow: hidden;
+            position: relative;
+            padding: 30px;
+            text-align: center;
+        }
+
+        h1, h2, h3 { margin: 0 0 15px 0; }
+        p { line-height: 1.6; color: #4b5563; margin-bottom: 20px; }
+
+        /* 버튼 스타일 */
+        .btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.1rem;
+            border-radius: 12px;
+            cursor: pointer;
+            width: 100%;
+            transition: transform 0.2s, opacity 0.2s;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+        .btn:active { transform: scale(0.98); }
+        .btn-option {
+            background-color: var(--white);
+            color: var(--text-color);
+            border: 2px solid #e5e7eb;
+            text-align: left;
+        }
+        .btn-option:hover {
+            border-color: var(--primary-color);
+            background-color: #eff6ff;
+        }
+
+        /* 화면 전환 */
+        .screen { display: none; animation: fadeIn 0.5s ease-in-out; }
+        .screen.active { display: block; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 프로그레스 바 */
+        .progress-container {
+            width: 100%;
+            background-color: #e5e7eb;
+            height: 10px;
+            border-radius: 5px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+        .progress-bar {
+            height: 100%;
+            background-color: var(--primary-color);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        /* 결과 페이지 스타일 */
+        .result-tag {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            color: white;
+            font-weight: bold;
+            margin-bottom: 15px;
+            font-size: 0.9rem;
+        }
+        .result-box {
+            background-color: #f8fafc;
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
+            text-align: left;
+        }
+        .result-box h3 { font-size: 1.1rem; margin-bottom: 10px; border-bottom: 1px solid #e2e8f0; padding-bottom: 5px; }
+        .result-box ul { padding-left: 20px; margin: 0; }
+        .result-box li { margin-bottom: 5px; }
+
+        .footer-text {
+            font-size: 0.85rem;
+            color: #9ca3af;
+            margin-top: 30px;
+            border-top: 1px solid #e5e7eb;
+            padding-top: 15px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div id="start-screen" class="screen active">
+            <h1>📈 투자 MBTI</h1>
+            <p style="font-weight: bold; font-size: 1.2rem; color: var(--primary-color);">"투자는 성격이다."</p>
+            <p>
+                성격을 모르고 투자하면 반드시 흔들립니다.<br>
+                남들이 돈 번 방식이 아닌,<br>
+                <strong>나에게 맞는 투자 방식</strong>을 찾아보세요.
+            </p>
+            <button class="btn" onclick="startTest()">내 투자 성향 알아보기</button>
+        </div>
+
+        <div id="quiz-screen" class="screen">
+            <div class="progress-container">
+                <div class="progress-bar" id="progress-bar"></div>
+            </div>
+            <h2 id="question-text">질문 내용</h2>
+            <div id="options-container">
+                </div>
+        </div>
+
+        <div id="result-screen" class="screen">
+            <div id="result-tag" class="result-tag">TYPE A</div>
+            <h1 id="result-title">결과 제목</h1>
+            <p id="result-desc" style="font-style: italic; font-weight: 500;">"한줄 요약"</p>
+            
+            <div class="result-box">
+                <h3>🔍 성향 특징</h3>
+                <ul id="result-features"></ul>
+            </div>
+
+            <div class="result-box">
+                <h3>🧩 추천 포트폴리오</h3>
+                <p id="result-portfolio" style="font-weight: bold;"></p>
+                <p id="result-advice" style="font-size: 0.9rem; color: #666;"></p>
+            </div>
+
+            <div class="result-box">
+                <h3>💡 투자 원칙</h3>
+                <ul id="result-rules"></ul>
+            </div>
+
+            <button class="btn" onclick="location.reload()">테스트 다시하기</button>
+            <div class="footer-text">
+                "투자에서 중요한 건 ‘얼마 벌었냐’가 아니라<br>
+                ‘끝까지 버틸 수 있느냐’입니다."
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 데이터 설정
+        const questions = [
+            { q: "1. 10% 하락 시 내 반응은?", a: { type: 'A', text: "잠 못 잔다" }, b: { type: 'B', text: "관망한다" }, c: { type: 'C', text: "추가 매수한다" } },
+            { q: "2. 수익률 목표는?", a: { type: 'A', text: "연 5~7%" }, b: { type: 'B', text: "연 8~12%" }, c: { type: 'C', text: "연 15% 이상" } },
+            { q: "3. 투자 기간은?", a: { type: 'A', text: "10년 이상" }, b: { type: 'B', text: "5~10년" }, c: { type: 'C', text: "상황 봐서 유동적" } },
+            { q: "4. 손실 허용 범위는?", a: { type: 'A', text: "-5% 미만" }, b: { type: 'B', text: "-15% 까지" }, c: { type: 'C', text: "-30% 이상도 감수" } },
+            { q: "5. 투자 공부 빈도는?", a: { type: 'A', text: "거의 안 함" }, b: { type: 'B', text: "가끔 한다" }, c: { type: 'C', text: "자주 한다" } },
+            { q: "6. 급등 종목을 보면?", a: { type: 'A', text: "불안하다" }, b: { type: 'B', text: "고민된다" }, c: { type: 'C', text: "바로 분석한다" } },
+            { q: "7. 배당 vs 성장?", a: { type: 'A', text: "배당 중심" }, b: { type: 'B', text: "반반" }, c: { type: 'C', text: "성장 중심" } },
+            { q: "8. 투자로 가장 싫은 건?", a: { type: 'A', text: "원금 손실" }, b: { type: 'B', text: "기회 상실" }, c: { type: 'C', text: "느린 수익" } },
+            { q: "9. 시장 뉴스에 반응은?", a: { type: 'A', text: "회피한다" }, b: { type: 'B', text: "참고만 한다" }, c: { type: 'C', text: "적극 활용한다" } },
+            { q: "10. 내 투자 목적은?", a: { type: 'A', text: "노후 안정" }, b: { type: 'B', text: "자산 증식" }, c: { type: 'C', text: "빠른 자산 성장" } }
+        ];
+
+        const results = {
+            A: {
+                title: "안정형 투자자 (A형)",
+                tag: "안정 추구형",
+                color: "var(--type-a)",
+                desc: "“돈은 느리게 벌어도, 잠은 편하게 자야 해.”",
+                features: ["원금 손실에 매우 민감해요.", "큰 변동성을 견디기 힘들어해요.", "투자 수익보다 생활의 안정이 더 중요해요."],
+                portfolio: "SCHD / JEPI / VOO",
+                advice: "채권, 배당, 지수 중심의 투자가 적합합니다.",
+                rules: ["수익률보다 지속성", "매달 기계적 자동 적립", "단기 테마나 급등주 금지"]
+            },
+            B: {
+                title: "중립형 투자자 (B형)",
+                tag: "밸런스형",
+                color: "var(--type-b)",
+                desc: "“성장도 좋지만, 안정도 포기 못 해.”",
+                features: ["수익과 안정의 균형을 추구해요.", "공부는 하지만 과도한 베팅은 싫어해요.", "하락장도 어느 정도 버틸 수 있어요."],
+                portfolio: "QQQM + SCHD + JEPI",
+                advice: "성장 50 / 안정 50 구조가 이상적입니다.",
+                rules: ["분산 투자와 주기적 리밸런싱", "연 1~2회 포트폴리오 점검", "한 테마에 몰빵 금지"]
+            },
+            C: {
+                title: "공격형 투자자 (C형)",
+                tag: "수익 추구형",
+                color: "var(--type-c)",
+                desc: "“리스크는 감당할 수 있어. 기회가 중요해.”",
+                features: ["변동성을 즐기거나 잘 견뎌요.", "손실 후에도 멘탈 유지가 가능해요.", "시장 흐름에 민감하게 반응해요."],
+                portfolio: "SOXX / SMH / QQQM / 테마 ETF",
+                advice: "성장, AI, 반도체 중심의 공격적 투자가 가능합니다.",
+                rules: ["손절 기준과 비중 관리 필수", "현금 비중 항상 확보", "감정에 휩쓸린 매매 금지"]
+            }
+        };
+
+        let currentStep = 0;
+        let scores = { A: 0, B: 0, C: 0 };
+
+        function startTest() {
+            document.getElementById('start-screen').classList.remove('active');
+            document.getElementById('quiz-screen').classList.add('active');
+            showQuestion();
+        }
+
+        function showQuestion() {
+            const q = questions[currentStep];
+            document.getElementById('question-text').innerText = q.q;
+            document.getElementById('progress-bar').style.width = `${((currentStep + 1) / questions.length) * 100}%`;
+
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+
+            ['a', 'b', 'c'].forEach(option => {
+                const btn = document.createElement('button');
+                btn.className = 'btn btn-option';
+                btn.innerText = q[option].text;
+                btn.onclick = () => selectOption(q[option].type);
+                container.appendChild(btn);
+            });
+        }
+
+        function selectOption(type) {
+            scores[type]++;
+            currentStep++;
+            if (currentStep < questions.length) {
+                showQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        function showResult() {
+            document.getElementById('quiz-screen').classList.remove('active');
+            document.getElementById('result-screen').classList.add('active');
+
+            // 결과 계산 (동점일 경우 B > C > A 우선순위)
+            let resultType = 'B';
+            const maxScore = Math.max(scores.A, scores.B, scores.C);
+            
+            if (scores.B === maxScore) resultType = 'B';
+            else if (scores.C === maxScore) resultType = 'C';
+            else resultType = 'A';
+
+            const data = results[resultType];
+
+            // 화면 표시 업데이트
+            const tag = document.getElementById('result-tag');
+            tag.innerText = data.tag;
+            tag.style.backgroundColor = data.color;
+
+            document.getElementById('result-title').innerText = data.title;
+            document.getElementById('result-desc').innerText = data.desc;
+            
+            // 리스트 생성 헬퍼
+            const createList = (id, items) => {
+                const ul = document.getElementById(id);
+                ul.innerHTML = '';
+                items.forEach(item => {
+                    const li = document.createElement('li');
+                    li.innerText = item;
+                    ul.appendChild(li);
+                });
+            };
+
+            createList('result-features', data.features);
+            createList('result-rules', data.rules);
+
+            document.getElementById('result-portfolio').innerText = data.portfolio;
+            document.getElementById('result-advice').innerText = data.advice;
+        }
+    </script>
+</body>
+</html>
